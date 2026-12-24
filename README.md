@@ -14,7 +14,10 @@ Partial, machine-verified contribution to Physics Commons problem **`PC-004355`*
 3. **Odd-hole momentum-doublet symmetry diagnostic:**
    - Even-hole ($n_h=2$) ground states preserve transverse $y$-translation symmetry to machine precision ($\le 2.51 \times 10^{-14}$).
    - Odd-hole ($n_h=3, S^z=1/2$) ground states break $y$-translation symmetry via real superpositions of degenerate/near-degenerate $\pm k_y$ doublets: pure $k_y = \pi$ modulation ($0.033975$) on $4\times 4$ and pure $k_y = \pi/2$ modulation ($0.058611$) on $2\times 8$, while preserving $x$-reflection symmetry to $\le 6.51 \times 10^{-11}$.
-4. **Scope boundary:** No thermodynamic ($L_x \to \infty, L_y = 8$) CDW-vs.-$d$-wave superconducting phase determination is claimed from these 16-site ED benchmarks.
+4. **Exact $k_y$-projected ED extension (`ed_tj_ky.cpp.gz`, `ed_ky_ext.json.gz`):**
+   - Verified 10 momentum-projected Lanczos ED runs across $4\times 4$ ($n_h=2,3,4$), $2\times 8$ ($n_h=2,3$), $2\times 6$ ($n_h=2$), and 18-site $3\times 6$ ($n_h=2,3,4$, hitting $\delta = 2/18 = 0.1111$ and $h=0.01$ pinning response with Hellmann–Feynman error $1.55\times 10^{-5}$).
+   - Confirms exact momentum-sector assignments of `results_0..3.json.gz` ($\max|\Delta E_0| \le 1.13\times 10^{-11}$, $\max|\Delta P| \le 7.77\times 10^{-10}$), exact sector-dimension sums, and residuals $\le 2.98\times 10^{-7}$.
+5. **Scope boundary (not resolved by ED):** No thermodynamic ($L_x \to \infty, L_y = 8$) CDW-vs.-$d$-wave superconducting phase determination or decay-exponent fit at $\delta = 0.11, 0.19$ is claimed. Published width-8 benchmarks (Chen–Haldane–Sheng 2025, `arXiv:2311.15092`) require $\mathrm{SU}(2)$-symmetric DMRG with $M = 15000\text{–}20000$ on $32\times 8$ and $50\times 8$ cylinders (~1 year on 24 cores / 400 GB RAM) and still note that much larger $M$ is needed for accurate power-law exponents.
 
 ## Reproduction
 
@@ -25,7 +28,7 @@ PYTHONDONTWRITEBYTECODE=1 bash verify.sh
 ```
 
 Verified byte-identical across two consecutive runs with **12/12 fail-closed tamper tests** rejected.
-- `check_output.txt` SHA-256: `7526a92c4a17554c30b4e655078b4c1fd6459c0f5585157db3f047f89e685464`
+- `check_output.txt` SHA-256: `e09fc473f335c68990eb34d2b7f2fe207ac099644c31cbf856dd08ca74cf369c`
 
 ## Repository Contents
 

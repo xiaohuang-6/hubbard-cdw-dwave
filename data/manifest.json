@@ -49,6 +49,22 @@
       "uncompressed_bytes": 26052,
       "sha256_compressed": "2235919acc0dba815bbb098d0997b1e873890177d1c891e904b3615854be6465",
       "sha256_uncompressed": "65ccd696761ccd4cb35a9c7c37d8dc31cd0098c2ebe55902fac0fb19b5437751"
+    },
+    {
+      "name": "ed_tj_ky.cpp.gz",
+      "original_name": "ed_tj_ky.cpp",
+      "compressed_bytes": 10593,
+      "uncompressed_bytes": 36152,
+      "sha256_compressed": "7f4fbf0f2032c47dfdb432a099d68bfd606bdd205a1c3445186816a0811a7ce4",
+      "sha256_uncompressed": "200496555ff6315a1ad4aa0890a4a6e01885e141786bfaae2a3c18f0f5e3d18a"
+    },
+    {
+      "name": "ed_ky_ext.json.gz",
+      "original_name": "ed_ky_ext.json",
+      "compressed_bytes": 7223,
+      "uncompressed_bytes": 46123,
+      "sha256_compressed": "07e73893f891cc5bd03e92dc3cf88a7613cd9a1b8b5f152fcb276fac53125fbe",
+      "sha256_uncompressed": "86a9fbefab1ac0b04360f66953423863941046e24128a6153a18726550cd1b67"
     }
   ]
 }

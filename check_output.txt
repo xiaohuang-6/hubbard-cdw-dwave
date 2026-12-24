@@ -1,11 +1,22 @@
 PC-004355 VERIFICATION REPORT
 model: t1=1, t2/t1=-1/5, J1=1/3, J2/J1=1/25, J2=1/75
 hilbert: L=16, D(nh=2)=411840, D(nh=3)=960960; 2-site exchange eigs: singlet=-1/3, triplet=0
-manifest: 6 compressed artifacts SHA-256 verified
+manifest: 8 compressed artifacts SHA-256 verified
 results_0.json.gz: 4x4, nh=2 (delta=0.1250), D=411840, E0=-9.51076609, gap=0.151768, pair[0,0]=0.245192, pair[0,3]=9.737732e-05, min_eig_P=0.1513, y_inv_err=2.51e-14, x_ref_err=1.45e-13, dom_ky=1*2pi/4 (|mag|=0.000000), HF_lr=8.98e-07, chi_fd=0.6930/3.1269
 results_1.json.gz: 4x4, nh=3 (delta=0.1875), D=960960, E0=-10.78772869, gap=0.006436, pair[0,0]=0.160851, pair[0,3]=4.420566e-04, min_eig_P=0.1207, y_inv_err=8.49e-03, x_ref_err=9.54e-14, dom_ky=2*2pi/4 (|mag|=0.033975), HF_lr=3.26e-06, chi_fd=1.2721/111.7685
 results_2.json.gz: 2x8, nh=2 (delta=0.1250), D=411840, E0=-8.47947178, gap=0.046079, pair[0,0]=0.102231, pair[0,1]=-2.014694e-03, min_eig_P=0.0799, y_inv_err=3.05e-16, x_ref_err=2.78e-16, dom_ky=2*2pi/8 (|mag|=0.000000), HF_lr=1.82e-08, chi_fd=2.0574/24.3171
 results_3.json.gz: 2x8, nh=3 (delta=0.1875), D=960960, E0=-9.89889794, gap=0.000497, pair[0,0]=0.073672, pair[0,1]=-4.162950e-03, min_eig_P=0.0653, y_inv_err=1.33e-02, x_ref_err=6.51e-11, dom_ky=2*2pi/8 (|mag|=0.058611), HF_lr=3.66e-09, chi_fd=1.4684/2695.4974
+ed_ky 4x4_nh2_h0  : 4x4 nh=2 (delta=0.1250) pin=0.00 GS ky=2/4 (deg=1) E0=-9.51076609 dE_same=0.262659 dE_other=0.151768 (ky=0/4) P00=0.245192 P0end=+9.737732e-05 [vs results_0.json.gz: dE0=4.35e-12, max|dP|=6.31e-11]
+ed_ky 4x4_nh3_h0  : 4x4 nh=3 (delta=0.1875) pin=0.00 GS ky=1/4 (deg=2) E0=-10.78772869 dE_same=0.006436 dE_other=0.008194 (ky=2/4) P00=0.160851 P0end=+4.420566e-04 [vs results_1.json.gz: dE0=1.13e-11, max|dP|=7.77e-10]
+ed_ky 4x4_nh4_h0  : 4x4 nh=4 (delta=0.2500) pin=0.00 GS ky=0/4 (deg=1) E0=-12.28687194 dE_same=0.143833 dE_other=0.068585 (ky=2/4) P00=0.116581 P0end=+3.584838e-04
+ed_ky 2x8_nh2_h0  : 2x8 nh=2 (delta=0.1250) pin=0.00 GS ky=4/8 (deg=1) E0=-8.47947178 dE_same=0.200997 dE_other=0.046079 (ky=0/8) P00=0.102231 P0end=-2.014694e-03 [vs results_2.json.gz: dE0=4.63e-12, max|dP|=4.80e-11]
+ed_ky 2x8_nh3_h0  : 2x8 nh=3 (delta=0.1875) pin=0.00 GS ky=3/8 (deg=2) E0=-9.89889794 dE_same=0.200272 dE_other=0.000497 (ky=1/8) P00=0.073672 P0end=-4.162950e-03 [vs results_3.json.gz: dE0=4.42e-12, max|dP|=2.31e-11]
+ed_ky 2x6_nh2_h0  : 2x6 nh=2 (delta=0.1667) pin=0.00 GS ky=0/6 (deg=1) E0=-7.01742386 dE_same=0.037376 dE_other=0.019723 (ky=2/6) P00=0.099768 P0end=-5.836940e-03
+ed_ky 3x6_nh2_h0  : 3x6 nh=2 (delta=0.1111) pin=0.00 GS ky=2/6 (deg=2) E0=-9.68079982 dE_same=0.118588 dE_other=0.029983 (ky=0/6) P00=0.144950 P0end=+2.338590e-05
+ed_ky 3x6_nh2_h001: 3x6 nh=2 (delta=0.1111) pin=0.01 GS ky=2/6 (deg=2) E0=-9.68668808 dE_same=0.118791 dE_other=0.030331 (ky=0/6) P00=0.143576 P0end=+2.322174e-05
+ed_ky 3x6_nh3_h0  : 3x6 nh=3 (delta=0.1667) pin=0.00 GS ky=1/6 (deg=2) E0=-11.23887808 dE_same=0.091137 dE_other=0.044649 (ky=2/6) P00=0.118780 P0end=+6.932668e-04
+ed_ky 3x6_nh4_h0  : 3x6 nh=4 (delta=0.2222) pin=0.00 GS ky=0/6 (deg=1) E0=-12.71236339 dE_same=0.240461 dE_other=0.100461 (ky=3/6) P00=0.097463 P0end=+1.264107e-03
+ed_ky_totals: runs=10, max_res=2.98e-07, max_sum_err=6.00e-12, max_row_err=5.70e-13, max_xref_err=1.94e-08, min_eig_C=-1.67e-13, min_eig_P=0.0541, 3x6_nh2_HF_err=1.55e-05
 audit_totals: samples=16, max_row_err=4.13e-15, max_diag_err=9.71e-16, min_pair_eig=0.0653
 tamper_tests: 12/12 rejected
 STATUS: PASS

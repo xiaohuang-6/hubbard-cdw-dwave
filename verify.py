@@ -11,7 +11,12 @@ Checks:
    edge pinning fields h in {0, 0.002, 0.01, 0.04}.
 7. Transverse translation-symmetry audit distinguishing even-hole non-degenerate
    states from odd-hole near-degenerate +/-k_y momentum superpositions.
-8. 12/12 deterministic fail-closed tamper tests.
+8. Exact k_y-momentum-projected Lanczos ED extension (ed_ky_ext.json.gz) covering
+   10 runs on 4x4, 2x8, 2x6, and 3x6 (including delta = 2/18 = 0.1111): Hilbert
+   sector-sum identity, residual norm, hole-number sum, axial C_xx row-sums/PSD,
+   d-wave pair Gram matrix P_xx PSD, x-reflection symmetry, exact match against
+   results_0..3.json.gz, and 3x6 (nh=2) Hellmann-Feynman pinning consistency.
+9. 12/12 deterministic fail-closed tamper tests.
 """
 
 import copy
@@ -131,17 +136,18 @@ def check_exact_model_and_hilbert():
 
 
 def load_verified_manifest():
-    """Verify SHA-256 digests in data/manifest.json and load all results_i.json.gz."""
+    """Verify SHA-256 digests in data/manifest.json and load results + ed_ky_ext."""
     manifest_path = os.path.join(DATA_DIR, "manifest.json")
     with open(manifest_path, "r", encoding="utf-8") as f:
         manifest = json.load(f)
     if manifest.get("problem_id") != "PC-004355":
         raise ValueError("manifest problem_id mismatch")
     entries = manifest.get("files", [])
-    if len(entries) != 6:
-        raise ValueError(f"expected 6 manifest entries, got {len(entries)}")
+    if len(entries) != 8:
+        raise ValueError(f"expected 8 manifest entries, got {len(entries)}")
 
     results = {}
+    ed_ky_ext = None
     for entry in entries:
         gz_name = entry["name"]
         gz_path = os.path.join(DATA_DIR, gz_name)
@@ -155,9 +161,13 @@ def load_verified_manifest():
             raise ValueError(f"uncompressed digest/size mismatch for {gz_name}")
         if gz_name.startswith("results_") and gz_name.endswith(".json.gz"):
             results[gz_name] = json.loads(raw_bytes.decode("utf-8"))
+        elif gz_name == "ed_ky_ext.json.gz":
+            ed_ky_ext = json.loads(raw_bytes.decode("utf-8"))
     if len(results) != 4:
         raise ValueError(f"expected 4 results files, got {len(results)}")
-    return manifest, results
+    if ed_ky_ext is None:
+        raise ValueError("missing ed_ky_ext.json.gz")
+    return manifest, results, ed_ky_ext
 
 
 def validate_sample(s, expected_j2_j1=0.04):
@@ -442,9 +452,132 @@ def run_tamper_tests(sample_0, task_0_samples, manifest):
     return len(tests)
 
 
+def validate_ed_ky_ext(ed_ky_ext, results):
+    """Validate all 10 k_y-projected Lanczos ED runs and cross-check vs results_0..3."""
+    if ed_ky_ext.get("problem_id") != "PC-004355":
+        raise ValueError("ed_ky_ext problem_id mismatch")
+    runs = ed_ky_ext.get("runs", [])
+    if len(runs) != 10:
+        raise ValueError(f"expected 10 ed_ky_ext runs, got {len(runs)}")
+
+    by_id = {}
+    max_res = 0.0
+    max_sum_err = 0.0
+    max_row_err = 0.0
+    max_xref_err = 0.0
+    min_c_eig = float("inf")
+    min_p_eig = float("inf")
+    ref_map = {
+        "4x4_nh2_h0": ("results_0.json.gz", 2, 0.15176841),
+        "4x4_nh3_h0": ("results_1.json.gz", 1, 0.00819403),
+        "2x8_nh2_h0": ("results_2.json.gz", 4, 0.04607927),
+        "2x8_nh3_h0": ("results_3.json.gz", 3, 0.00049702),
+    }
+
+    lines = []
+    for rec in runs:
+        rid = rec["run_id"]
+        by_id[rid] = rec
+        X, Y, nh, pin = int(rec["X"]), int(rec["Y"]), int(rec["nh"]), float(rec["pin"])
+        L = X * Y
+        nu = (L - nh + 1) // 2
+        nd = L - nh - nu
+        if abs(float(rec["delta"]) - nh / L) > 1e-10:
+            raise ValueError(f"{rid}: delta mismatch")
+        if abs(float(rec["t2"]) + 0.2) > 1e-12 or abs(float(rec["J1"]) - 1.0 / 3.0) > 1e-10:
+            raise ValueError(f"{rid}: coupling mismatch")
+        secs = rec["sectors"]
+        if [int(s["ky_idx"]) for s in secs] != list(range(Y // 2 + 1)):
+            raise ValueError(f"{rid}: incomplete k_y sectors")
+
+        # Exact Hilbert-space partition sum: D(0) + D(Y/2) + 2*sum_{0<k<Y/2} D(k) == D(L, nu, nd)
+        d_sum = sum(
+            int(s["D_ky"]) * (1 if (int(s["ky_idx"]) == 0 or 2 * int(s["ky_idx"]) == Y) else 2)
+            for s in secs
+        )
+        d_exact = comb(L, nu) * comb(L - nu, nd)
+        if d_sum != d_exact:
+            raise ValueError(f"{rid}: sector dimension sum {d_sum} != {d_exact}")
+
+        for s in secs:
+            rn = float(s["res_norm"])
+            if not (0.0 <= rn <= 1e-6):
+                raise ValueError(f"{rid} ky={s['ky_idx']}: residual norm too large: {rn}")
+            max_res = max(max_res, rn)
+            nx = s["n_x"]
+            C = s["C_xx"]
+            P = s["P_xx"]
+            if len(nx) != X or len(C) != X or len(P) != X:
+                raise ValueError(f"{rid}: observable dimension mismatch")
+            serr = abs(sum(nx) * Y - nh)
+            rerr = max(abs(sum(row)) for row in C)
+            max_sum_err = max(max_sum_err, serr)
+            max_row_err = max(max_row_err, rerr)
+            if serr > 1e-9 or rerr > 1e-9:
+                raise ValueError(f"{rid} ky={s['ky_idx']}: conservation error serr={serr}, rerr={rerr}")
+            if max(abs(C[i][j] - C[j][i]) for i in range(X) for j in range(X)) > 1e-10:
+                raise ValueError(f"{rid} ky={s['ky_idx']}: C_xx asymmetric")
+            if max(abs(P[i][j] - P[j][i]) for i in range(X) for j in range(X)) > 1e-10:
+                raise ValueError(f"{rid} ky={s['ky_idx']}: P_xx asymmetric")
+            ec = jacobi_min_eig(C)
+            ep = jacobi_min_eig(P)
+            min_c_eig = min(min_c_eig, ec)
+            min_p_eig = min(min_p_eig, ep)
+            if ec < -1e-9 or ep < -1e-9:
+                raise ValueError(f"{rid} ky={s['ky_idx']}: non-PSD matrix ec={ec}, ep={ep}")
+            if pin == 0.0:
+                xerr = max(abs(nx[x] - nx[X - 1 - x]) for x in range(X))
+                max_xref_err = max(max_xref_err, xerr)
+                if xerr > 1e-7:
+                    raise ValueError(f"{rid} ky={s['ky_idx']}: x-reflection broken: {xerr}")
+
+        gs_sorted = sorted(secs, key=lambda s: float(s["E0"]))
+        g = gs_sorted[0]
+        deg = 1 if (int(g["ky_idx"]) == 0 or 2 * int(g["ky_idx"]) == Y) else 2
+        dE_other = float(gs_sorted[1]["E0"]) - float(g["E0"])
+        dE_same = float(g["E1"]) - float(g["E0"])
+        note = ""
+        if rid in ref_map:
+            rf, exp_ky, exp_dE_other = ref_map[rid]
+            if int(g["ky_idx"]) != exp_ky:
+                raise ValueError(f"{rid}: GS ky={g['ky_idx']} != expected {exp_ky}")
+            r0 = results[rf]["samples"]["0"]
+            dE0 = abs(float(g["E0"]) - float(r0["E"][0]))
+            dP = max(abs(float(g["P_xx"][i][j]) - float(r0["pair"][i][j])) for i in range(X) for j in range(X))
+            if dE0 > 1e-9 or dP > 1e-8 or abs(dE_other - exp_dE_other) > 1e-6:
+                raise ValueError(f"{rid}: mismatch vs {rf}: dE0={dE0}, dP={dP}, dE_other={dE_other}")
+            note = f" [vs {rf}: dE0={dE0:.2e}, max|dP|={dP:.2e}]"
+        lines.append(
+            f"ed_ky {rid:12s}: {X}x{Y} nh={nh} (delta={nh/L:.4f}) pin={pin:.2f} "
+            f"GS ky={g['ky_idx']}/{Y} (deg={deg}) E0={g['E0']:.8f} "
+            f"dE_same={dE_same:.6f} dE_other={dE_other:.6f} (ky={gs_sorted[1]['ky_idx']}/{Y}) "
+            f"P00={g['P_xx'][0][0]:.6f} P0end={g['P_xx'][0][X-1]:+.6e}{note}"
+        )
+
+    # 3x6 nh=2 (delta=0.1111) trapezoidal Hellmann-Feynman consistency at h=0 -> 0.01
+    r0_36 = sorted(by_id["3x6_nh2_h0"]["sectors"], key=lambda s: float(s["E0"]))[0]
+    r1_36 = sorted(by_id["3x6_nh2_h001"]["sectors"], key=lambda s: float(s["E0"]))[0]
+    Q0 = 6.0 * float(r0_36["n_x"][0])
+    Q1 = 6.0 * float(r1_36["n_x"][0])
+    hf_36 = abs((float(r1_36["E0"]) - float(r0_36["E0"])) / 0.01 + 0.5 * (Q0 + Q1))
+    if hf_36 > 1e-4:
+        raise ValueError(f"3x6 nh=2 HF check failed: {hf_36}")
+
+    return lines, {
+        "n_runs": len(runs),
+        "max_res": max_res,
+        "max_sum_err": max_sum_err,
+        "max_row_err": max_row_err,
+        "max_xref_err": max_xref_err,
+        "min_c_eig": min_c_eig,
+        "min_p_eig": min_p_eig,
+        "hf_36_nh2": hf_36,
+    }
+
+
 def main():
     exact = check_exact_model_and_hilbert()
-    manifest, results = load_verified_manifest()
+    manifest, results, ed_ky_ext = load_verified_manifest()
 
     print("PC-004355 VERIFICATION REPORT")
     print(
@@ -491,6 +624,15 @@ def main():
 
     assert total_samples == 16
     assert first_task_samples is not None
+    ky_lines, ky_stats = validate_ed_ky_ext(ed_ky_ext, results)
+    for ln in ky_lines:
+        print(ln)
+    print(
+        f"ed_ky_totals: runs={ky_stats['n_runs']}, max_res={ky_stats['max_res']:.2e}, "
+        f"max_sum_err={ky_stats['max_sum_err']:.2e}, max_row_err={ky_stats['max_row_err']:.2e}, "
+        f"max_xref_err={ky_stats['max_xref_err']:.2e}, min_eig_C={ky_stats['min_c_eig']:.2e}, "
+        f"min_eig_P={ky_stats['min_p_eig']:.4f}, 3x6_nh2_HF_err={ky_stats['hf_36_nh2']:.2e}"
+    )
     n_tamper = run_tamper_tests(first_task_samples[0], first_task_samples, manifest)
 
     print(

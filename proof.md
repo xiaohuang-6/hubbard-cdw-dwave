@@ -2,7 +2,7 @@
 
 **Problem:** `PC-004355` (*Resolution of CDW versus d-wave superconducting order at the hole-doped corners of the extended $t$-$J$ phase diagram*).
 
-> **Scope notice:** This document presents a **partial**, machine-verified contribution consisting of exact algebraic identities for the projected $t_1$–$t_2$–$J_1$–$J_2$ Hamiltonian and its edge-pinning linear response, together with a complete, independently audited 16-site exact-diagonalization (ED) benchmark on $4 \times 4$ (XC4/YC4) and $2 \times 8$ (YC8) open-end cylinders at $\delta = 2/16 = 0.125$ and $\delta = 3/16 = 0.1875$. It **does not** resolve the thermodynamic ($L_x \to \infty$, $L_y = 8$) competition between static/algebraic CDW and $d$-wave superconductivity at $\delta = 0.11$ and $\delta = 0.19$, which requires large-scale DMRG/tensor-network calculations on long width-8 cylinders [1].
+> **Scope notice:** This document presents a **partial**, machine-verified contribution consisting of exact algebraic identities for the projected $t_1$–$t_2$–$J_1$–$J_2$ Hamiltonian and its edge-pinning linear response, a complete audited 16-site exact-diagonalization (ED) benchmark on $4 \times 4$ and $2 \times 8$ cylinders ($\delta = 0.125, 0.1875$), and an exact $k_y$-momentum-projected Lanczos ED extension (`data/ed_tj_ky.cpp.gz`, `data/ed_ky_ext.json.gz`) adding $2 \times 6$ ($\delta = 0.1667$), $4 \times 4$ ($n_h = 4, \delta = 0.2500$), and 18-site $3 \times 6$ cylinders including the benchmark doping $\delta = 2/18 = 0.1111$ ($n_h = 2, 3, 4$). It **does not** resolve the thermodynamic ($L_x \to \infty$, $L_y = 8$) competition between static/algebraic CDW and $d$-wave superconductivity at $\delta = 0.11$ and $\delta = 0.19$, which requires $\mathrm{SU}(2)$-symmetric DMRG on long width-8 cylinders ($N = 32 \times 8$ to $50 \times 8$, $M = 15000\text{–}20000$ $\mathrm{SU}(2)$ states) [1].
 
 ---
 
@@ -92,22 +92,44 @@ All 6 source artifacts were compressed deterministically (`gzip -9 -n`, `mtime=0
 
 ## 5. Key Diagnostic Finding: Odd-Hole Momentum Doublets vs. Even-Hole Non-Degenerate States
 
-An unexpected and important diagnostic emerges from the transverse translation audit:
+An unexpected and important diagnostic emerges from the transverse translation audit, and is now **confirmed directly** by exact $k_y$-momentum-projected Lanczos ED (`data/ed_ky_ext.json.gz`):
 
-- In both **even-hole** sectors ($n_h = 2$, $S^z = 0$), the ground state is separated by a substantial gap ($\Delta_0 = 0.1518$ on $4\times 4$, $0.0461$ on $2\times 8$) and preserves transverse $y$-translation symmetry to machine precision ($\max|\Delta n_y| \le 2.5\times 10^{-14}$).
-- In both **odd-hole** sectors ($n_h = 3$, $S^z = 1/2$), the gap is orders of magnitude smaller ($\Delta_0 = 0.006436$ on $4\times 4$, $0.000497$ on $2\times 8$), and the unprojected real Lanczos solver breaks transverse $y$-translation symmetry at $h = 0$ while preserving axial $x$-reflection symmetry to $\le 6.5\times 10^{-11}$:
-  - On $4\times 4$, $n(0, y)$ shows a pure $k_y = \pi$ standing-wave modulation ($|\hat{n}_{k_y=\pi}| = 0.033975$), consistent with a real superposition of degenerate $\pm k_y = \pm \pi/2$ eigenstates ($2k_y \equiv \pi \pmod{2\pi}$).
-  - On $2\times 8$, $n(0, y)$ shows a pure $k_y = \pi/2$ modulation ($|\hat{n}_{k_y=\pi/2}| = 0.058611$), consistent with a real superposition of degenerate $\pm k_y = \pm \pi/4$ (or $\pm 3\pi/4$) eigenstates ($2k_y \equiv \pm \pi/2 \pmod{2\pi}$).
+- In both **even-hole** 16-site sectors ($n_h = 2$, $S^z = 0$), the ground state is a non-degenerate $k_y = \pi$ eigenstate (`4x4`: $k_y = 2/4$, $\Delta E_{\mathrm{other}} = 0.151768$ to $k_y = 0$; `2x8`: $k_y = 4/8$, $\Delta E_{\mathrm{other}} = 0.046079$ to $k_y = 0$) and preserves transverse $y$-translation symmetry to machine precision ($\max|\Delta n_y| \le 2.5\times 10^{-14}$).
+- In both **odd-hole** 16-site sectors ($n_h = 3$, $S^z = 1/2$), the ground state lies in an **exact degenerate $\pm k_y$ doublet** (`4x4`: $k_y = \pm \pi/2$, lowest gap $\Delta E_{\mathrm{same}} = 0.006436$ within $k_y = 1/4$ and $\Delta E_{\mathrm{other}} = 0.008194$ to $k_y = \pi$; `2x8`: $k_y = \pm 3\pi/4$, gap $\Delta E_{\mathrm{other}} = 0.000497$ to $k_y = \pm \pi/4$). Every excitation gap matches `results_1.json.gz` and `results_3.json.gz` exactly:
+  - On $4\times 4$, a real superposition of $\pm \pi/2$ produces a pure $2k_y \equiv \pi \pmod{2\pi}$ modulation ($|\hat{n}_{k_y=\pi}| = 0.033975$).
+  - On $2\times 8$, a real superposition of $\pm 3\pi/4$ produces a pure $2k_y \equiv \mp \pi/2 \pmod{2\pi}$ modulation ($|\hat{n}_{k_y=\pi/2}| = 0.058611$).
 
-Future ED benchmarks in the odd-hole sector should project onto definite transverse momentum $k_y$ (or average over the degenerate doublet) before extracting static CDW order parameters.
+Future ED benchmarks in odd-hole (and doublet even-hole, such as $3 \times 6, n_h = 2$) sectors should project onto definite transverse momentum $k_y$ before extracting static CDW order parameters.
 
 ---
 
-## 6. Explicit Scope Boundaries and Open Problem
+## 6. Exact $k_y$-Projected ED Extension ($2\times 6$, $3\times 6$, $4\times 4$) and Connection to Width-8 DMRG
 
-1. **Short axial extent:** $X = 4$ ($4\times 4$) and $X = 2$ ($2\times 8$) cannot resolve algebraic decay exponents $K_{\mathrm{sc}}$ or $K_{\mathrm{cdw}}$, nor distinguish static CDW from quasi-long-range charge correlations in the $X \to \infty$, $Y = 8$ limit.
-2. **Sign change of end-to-end $P_{0,X-1}$:** On $4\times 4$, $P_{0,3}$ is small and positive ($+9.74\times 10^{-5}$ at $n_h=2$, $+4.42\times 10^{-4}$ at $n_h=3$); on the length-2 YC8 ring ($2\times 8$), $P_{0,1}$ is negative ($-2.01\times 10^{-3}$ at $n_h=2$, $-4.16\times 10^{-3}$ at $n_h=3$). Because $X=2$ has only adjacent slices and edge slice $x=1$ omits $x$-bonds, this is purely a local short-range benchmark and carries no thermodynamic sign implication.
-3. **Thermodynamic resolution remains open:** Determining whether the $L_y = 8$, $L_x \to \infty$ ground states of the $t_1$–$t_2$–$J_1$–$J_2$ model at $\delta = 0.11$ and $\delta = 0.19$ host coexisting uniform $d$-wave superconductivity and CDW, pure algebraic pairing, or dominant charge order requires large-bond-dimension cylinder DMRG/tensor-network calculations [1–4].
+To directly test exact momentum resolution and probe the target low-doping corner ($\delta \approx 0.11$) on a larger circumference-6 cylinder, we implemented a matrix-free OpenMP $k_y$-momentum-projected Lanczos ED solver (`data/ed_tj_ky.cpp.gz`) with full Krylov reorthogonalization and exact Hermitian orbit-stabilizer weights $\sqrt{R_a/R_b}$ (verified to exact machine Hermiticity on sectors with non-maximal orbit periods $R_a < Y$, such as $4\times 4, n_h = 4$ and $3\times 6, n_h = 2$, and cross-checked against dense exact diagonalization on $2\times 4, n_h = 2, 4$ to $\max|\Delta P_{xx'}| \le 3.87\times 10^{-13}$).
+
+All **10** runs in `data/ed_ky_ext.json.gz` satisfy exact sector-dimension partition sums $\sum_{k_y} D_{k_y} = D(L, \nu_\uparrow, \nu_\downarrow)$, eigenpair residuals $\|H|\psi_0\rangle - E_0|\psi_0\rangle\| \le 2.98\times 10^{-7}$, hole-number conservation ($\max|\text{err}| \le 6.00\times 10^{-12}$), connected-correlator row-sum rules ($\max|\text{err}| \le 5.70\times 10^{-13}$), PSD $C_{xx'}$ and $P_{xx'}$ ($\lambda_{\min}(P) \ge 0.0541$), and $x$-reflection symmetry at $h=0$ ($\max|\Delta n_x| \le 1.94\times 10^{-8}$):
+
+| Run ID | Cylinder ($X\times Y$) | $n_h$ ($\delta$) | $h$ | GS $k_y$ (deg) | $D_{k_y}$ | $E_0$ | $\Delta E_{\mathrm{same}}$ | $\Delta E_{\mathrm{other}}$ (sector) | $P_{0,0}$ | $P_{0,X-1}$ | $\max|\Delta E_0|, \max|\Delta P|$ vs. `results_*.gz` |
+|---|---|---:|---:|:---:|---:|---:|---:|---:|---:|---:|---|
+| `4x4_nh2_h0` | $4\times 4$ | $2$ ($0.1250$) | $0.00$ | $2/4$ ($1$) | $102960$ | $-9.51076609$ | $0.262659$ | $0.151768$ ($0/4$) | $0.245192$ | $+9.738\times 10^{-5}$ | $4.35\times 10^{-12},\, 6.31\times 10^{-11}$ |
+| `4x4_nh3_h0` | $4\times 4$ | $3$ ($0.1875$) | $0.00$ | $1/4$ ($2$) | $240240$ | $-10.78772869$ | $0.006436$ | $0.008194$ ($2/4$) | $0.160851$ | $+4.421\times 10^{-4}$ | $1.13\times 10^{-11},\, 7.77\times 10^{-10}$ |
+| `4x4_nh4_h0` | $4\times 4$ | $4$ ($0.2500$) | $0.00$ | $0/4$ ($1$) | $420560$ | $-12.28687194$ | $0.143833$ | $0.068585$ ($2/4$) | $0.116581$ | $+3.585\times 10^{-4}$ | — |
+| `2x8_nh2_h0` | $2\times 8$ | $2$ ($0.1250$) | $0.00$ | $4/8$ ($1$) | $51480$ | $-8.47947178$ | $0.200997$ | $0.046079$ ($0/8$) | $0.102231$ | $-2.015\times 10^{-3}$ | $4.63\times 10^{-12},\, 4.80\times 10^{-11}$ |
+| `2x8_nh3_h0` | $2\times 8$ | $3$ ($0.1875$) | $0.00$ | $3/8$ ($2$) | $120120$ | $-9.89889794$ | $0.200272$ | $0.000497$ ($1/8$) | $0.073672$ | $-4.163\times 10^{-3}$ | $4.42\times 10^{-12},\, 2.31\times 10^{-11}$ |
+| `2x6_nh2_h0` | $2\times 6$ | $2$ ($0.1667$) | $0.00$ | $0/6$ ($1$) | $2772$ | $-7.01742386$ | $0.037376$ | $0.019723$ ($2/6$) | $0.099768$ | $-5.837\times 10^{-3}$ | — |
+| `3x6_nh2_h0` | $3\times 6$ | $2$ ($0.1111$) | $0.00$ | $2/6$ ($2$) | $328290$ | $-9.68079982$ | $0.118588$ | $0.029983$ ($0/6$) | $0.144950$ | $+2.339\times 10^{-5}$ | — |
+| `3x6_nh2_h001` | $3\times 6$ | $2$ ($0.1111$) | $0.01$ | $2/6$ ($2$) | $328290$ | $-9.68668808$ | $0.118791$ | $0.030331$ ($0/6$) | $0.143576$ | $+2.322\times 10^{-5}$ | HF err $= 1.55\times 10^{-5}$ |
+| `3x6_nh3_h0` | $3\times 6$ | $3$ ($0.1667$) | $0.00$ | $1/6$ ($2$) | $875160$ | $-11.23887808$ | $0.091137$ | $0.044649$ ($2/6$) | $0.118780$ | $+6.933\times 10^{-4}$ | — |
+| `3x6_nh4_h0` | $3\times 6$ | $4$ ($0.2222$) | $0.00$ | $0/6$ ($1$) | $1750320$ | $-12.71236339$ | $0.240461$ | $0.100461$ ($3/6$) | $0.097463$ | $+1.264\times 10^{-3}$ | — |
+
+On the 18-site $3\times 6$ cylinder at $\delta = 2/18 = 0.1111$, the ground state is an exact $\pm 2\pi/3$ doublet with an axial hole-density peak on the central column ($n_x = [0.096688, 0.139958, 0.096688]$) and tiny positive end-to-end singlet-pair correlation ($P_{0,2} = +2.339\times 10^{-5}$), which grows monotonically with hole doping across $\delta = 0.1111 \to 0.1667 \to 0.2222$ ($P_{0,2} = +2.339\times 10^{-5} \to +6.933\times 10^{-4} \to +1.264\times 10^{-3}$). On $3\times 6$ ($n_h = 2$), the $h=0 \to 0.01$ trapezoidal Hellmann–Feynman error is $1.55\times 10^{-5}$ ($Q(0) = 0.580127 \to Q(0.01) = 0.597558$).
+
+### Explicit Scope Boundaries and Comparison to Published Width-8 DMRG
+
+1. **Why exact diagonalization cannot solve `PC-004355` as posed:** A width-8 cylinder of length $L_x = 32\text{–}50$ ($L = 256\text{–}400$ sites) has an astronomically inaccessible ED Hilbert space. Even the leading primary benchmark, Chen, Haldane, and Sheng (2025, `arXiv:2311.15092`) [1], uses grand-canonical $\mathrm{SU}(2)$-symmetric DMRG on $N = 32\times 8$ and $N = 50\times 8$ cylinders with bond dimensions $M = 15000\text{–}20000$ ($\approx 45000\text{–}60000$ $\mathrm{U}(1)$ states), consuming *"24 CPU cores, 400 GB of memory and 1 TB of storage for nearly one year."*
+2. **Primary-source literature benchmark at $t_2/t_1 = -0.2$:** In `arXiv:2311.15092` [1], at the bottom corners of the phase diagram ($t_2/t_1 \sim -0.2$, $\delta \sim 0.11$ and $0.19$), *"there is also a possible CDW phase coexisting with weaker or vanishing SC order."* At $t_2/t_1 = -0.2, \mu = 4.8$ ($\delta \sim 0.13$) on $N = 32\times 8$, *"charge stripes are quite robust until $M$ reaches the large value of $M=15000$, where they are substantially weakened"*, while on $N = 50\times 8$ the SC order is already robust by $M = 8000\text{–}15000$. Even at that scale, the authors explicitly conclude that *"bond dimensions much larger than currently accessible ones are needed to obtain accurate power-law exponents."*
+3. **Short axial extent and local correlations:** Axial lengths $X = 2, 3, 4$ cannot extract algebraic decay exponents $K_{\mathrm{sc}}$ or $K_{\mathrm{cdw}}$, nor distinguish static CDW from quasi-long-range charge order at $L_x \to \infty, L_y = 8$. Notice that $P_{0,X-1}$ is negative on length-2 rings ($2\times 6, 2\times 8$) and positive on $X = 3, 4$ cylinders ($3\times 6, 4\times 4$), illustrating that length-2 end-to-end pair signs reflect boundary-slice asymmetry rather than bulk pairing order.
+4. **Honest status:** Accordingly, this repository remains a strictly bounded, machine-verified **partial result** (`partially_resolved`); full thermodynamic resolution at $L_y = 8, \delta = 0.11, 0.19$ requires large-bond-dimension $\mathrm{SU}(2)$ cylinder DMRG beyond the scope of ED or unaccelerated Python/C++ solvers.
 
 ---
 

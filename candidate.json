@@ -98,11 +98,28 @@
       }
     ],
     "thermodynamic_phase_claimed": false,
-    "symmetry_note": "Unprojected Lanczos ground states in both odd-hole (nh=3, Sz=1/2) sectors break transverse y-translation symmetry via real superpositions of degenerate/near-degenerate +/-k_y momentum doublets (k_y=pi on 4x4, k_y=pi/2 on 2x8)."
+    "symmetry_note": "Unprojected Lanczos ground states in both odd-hole (nh=3, Sz=1/2) sectors break transverse y-translation symmetry via real superpositions of exact degenerate +/-k_y momentum doublets (k_y=+/-pi/2 on 4x4, k_y=+/-3pi/4 on 2x8), directly confirmed by exact k_y-projected Lanczos ED."
+  },
+  "ky_ed_extension": {
+    "solver": "data/ed_tj_ky.cpp.gz",
+    "archive": "data/ed_ky_ext.json.gz",
+    "runs_verified": 10,
+    "geometries": ["4x4 (nh=2,3,4)", "2x8 (nh=2,3)", "2x6 (nh=2)", "3x6 (nh=2 at h=0,0.01; nh=3,4)"],
+    "max_residual_norm": 2.98e-07,
+    "matches_results_0_to_3_max_dE0": 1.13e-11,
+    "matches_results_0_to_3_max_dP": 7.77e-10,
+    "cyl_3x6_nh2_delta": 0.111111,
+    "cyl_3x6_nh2_E0_h0": -9.68079982447,
+    "cyl_3x6_nh2_gs_ky": "2/6 (+/-2pi/3 doublet)",
+    "cyl_3x6_nh2_P02": 2.33859e-05,
+    "cyl_3x6_nh3_P02": 6.932668e-04,
+    "cyl_3x6_nh4_P02": 1.264107e-03,
+    "cyl_3x6_nh2_hf_err_h001": 1.55e-05,
+    "width8_dmrg_blocker": "Chen-Haldane-Sheng 2025 (arXiv:2311.15092) requires SU(2) DMRG with M=15000-20000 on 32x8 and 50x8 cylinders (~1 year on 24 cores / 400 GB RAM) and notes much larger M is needed for accurate power-law exponents."
   },
   "verification": {
     "command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh",
-    "check_output_sha256": "7526a92c4a17554c30b4e655078b4c1fd6459c0f5585157db3f047f89e685464",
+    "check_output_sha256": "e09fc473f335c68990eb34d2b7f2fe207ac099644c31cbf856dd08ca74cf369c",
     "byte_identical_two_runs": true,
     "tamper_tests_rejected": 12,
     "tamper_tests_total": 12
