@@ -1,0 +1,54 @@
+{
+  "schema": "pc-data-manifest-v1",
+  "problem_id": "PC-004355",
+  "files": [
+    {
+      "name": "problem.json.gz",
+      "original_name": "problem.json",
+      "compressed_bytes": 1085,
+      "uncompressed_bytes": 2039,
+      "sha256_compressed": "2ca586f769e82f06d4fce157ca9f2e3fe5fc5eb7345d80ea9d3fba1146cf0897",
+      "sha256_uncompressed": "da9ddb303ef4ca3899d8fdb34d669f053184d6099522a5861dd1b80bdde04983"
+    },
+    {
+      "name": "solve.py.gz",
+      "original_name": "solve.py",
+      "compressed_bytes": 2327,
+      "uncompressed_bytes": 4547,
+      "sha256_compressed": "8e42633b01356f8d6f0179022bb98121a99829242c4fb5dbca5dc7604ea06d5c",
+      "sha256_uncompressed": "43979acf890d0ca82cac7cd6575a9a9c716c5b3fc0703aedebd60d4376c2ee84"
+    },
+    {
+      "name": "results_0.json.gz",
+      "original_name": "results_0.json",
+      "compressed_bytes": 5634,
+      "uncompressed_bytes": 27305,
+      "sha256_compressed": "70076f6a8d80b2337c0c9c0d0c91a6b695afb57769c8a54ed9b5ba511b43ad79",
+      "sha256_uncompressed": "2059d97dd35cb0efec9ad623ca98852fafa127ed191f1dd0a98b2d5075178371"
+    },
+    {
+      "name": "results_1.json.gz",
+      "original_name": "results_1.json",
+      "compressed_bytes": 6757,
+      "uncompressed_bytes": 27148,
+      "sha256_compressed": "e1abd1d8b16bff75b2d28b5a186778bc771e7a534a033f7f62c122dfcaf025ce",
+      "sha256_uncompressed": "4333ba7403c4e56db4741c2843bf411345210abdf37a7c80323d26e1ff61dcbe"
+    },
+    {
+      "name": "results_2.json.gz",
+      "original_name": "results_2.json",
+      "compressed_bytes": 4346,
+      "uncompressed_bytes": 26096,
+      "sha256_compressed": "5c996396c9cf62830f708a7b26c0984b149a563eae78af003b9780b76f1d7494",
+      "sha256_uncompressed": "df050e94562ccd87418f663ccbbf9b2cfbcf0eebd18b0fc0b90db103670444d2"
+    },
+    {
+      "name": "results_3.json.gz",
+      "original_name": "results_3.json",
+      "compressed_bytes": 6980,
+      "uncompressed_bytes": 26052,
+      "sha256_compressed": "2235919acc0dba815bbb098d0997b1e873890177d1c891e904b3615854be6465",
+      "sha256_uncompressed": "65ccd696761ccd4cb35a9c7c37d8dc31cd0098c2ebe55902fac0fb19b5437751"
+    }
+  ]
+}
